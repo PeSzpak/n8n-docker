@@ -114,3 +114,6 @@ test-data/
 credentials/
 secrets/
 *.secrets
+
+# Variáveis da stack backup
+.env-backup

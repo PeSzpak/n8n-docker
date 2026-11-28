@@ -7,7 +7,7 @@ Ambiente local do [n8n](https://n8n.io) em Docker Compose, com o Nginx Proxy Man
 ## O que tem aqui
 
 - **Stack principal** (`docker-compose.yml`): n8n com SQLite em `./n8n_data` + Nginx Proxy Manager para publicar com domínio e HTTPS.
-- **Stack backup** (`docker-compose-backup.yml`): n8n, Evolution API, Typebot (builder e viewer), Nginx Proxy Manager, PostgreSQL 15 e Redis, em portas diferentes para rodar ao lado da principal. Documentada em [README-backup.md](README-backup.md).
+- **Stack backup** (`docker-compose-backup.yml`): n8n, Evolution API, Typebot (builder e viewer), Nginx Proxy Manager, PostgreSQL 15 e Redis, em portas diferentes para rodar ao lado da principal. Variáveis em `.env-backup` (modelo: `.env-backup.example`).
 - **Workflows** em [`workflows/`](workflows/), exportados do n8n.
 - **Scripts** de backup e exportação em [`scripts/`](scripts/).
 
@@ -32,7 +32,6 @@ Os dois serviços ficam na rede `n8n_network`, então no Nginx Proxy Manager o p
 | `workflows/2Wok2ZR8G3ztnn7b.json` | My workflow | Formulário (nome, e-mail, senha) → `If` compara a senha → busca os artistas seguidos no Spotify → `Code` formata em Markdown → `GitHub` edita `docs/README.md` no repositório `Testen8n` | Spotify OAuth2, GitHub OAuth2 |
 | `workflows/TradutorPDFGPT.json` | PDF to TXT Translator | Webhook `POST /pdf-upload` → lê `/files/<fileName>` → extrai o texto do PDF → divide em blocos de 3.000 caracteres → traduz com GPT-3.5 para pt-BR → junta e grava o TXT | OpenAI |
 
-[`docs/LISTAR-ARTISTAS.md`](docs/LISTAR-ARTISTAS.md) é um exemplo da saída do primeiro workflow.
 
 Para importar pela interface: **Workflows > Import from File**. Pela linha de comando, com o container de pé:
 
@@ -114,7 +113,7 @@ make up
 ├── docker-compose.yml          # n8n + Nginx Proxy Manager
 ├── docker-compose-backup.yml   # stack backup (n8n, Evolution API, Typebot, Postgres, Redis, NPM)
 ├── .env.example                # variáveis da stack principal
-├── .env-backup                 # variáveis da stack backup
+├── .env-backup.example         # modelo das variáveis da stack backup
 ├── Makefile
 ├── scripts/                    # backup.sh, export-workflows.sh
 ├── workflows/                  # workflows exportados (JSON)
@@ -129,7 +128,7 @@ make up
 - `N8N_ENCRYPTION_KEY` está no `.env.example`, mas o `docker-compose.yml` não repassa essa variável ao container: o n8n gera uma chave própria em `n8n_data/config`. Perder essa pasta torna as credenciais salvas ilegíveis.
 - O compose define `N8N_PROTOCOL=https` mesmo com o acesso local sendo por HTTP; isso afeta as URLs que o n8n gera (webhooks de teste, OAuth) quando `WEBHOOK_URL` não está definido.
 - `workflows/TradutorPDFGPT.json` não importa no n8n 2.x (testado na 2.48.8): os nós `Function` foram descontinuados e precisam virar nós `Code`. Ele também usa `readBinaryFile`/`writeBinaryFile` e um nó `webhook` como resposta, que são de versões antigas.
-- O `If` de `My workflow` compara a senha do formulário com um valor fixo dentro do JSON.
+- O `If` de `My workflow` compara a senha do formulário com um valor fixo no JSON (`TROQUE_AQUI` no repositório); troque pelo seu antes de usar.
 - `make diagnostico` chama `./diagnostico.sh`, que não existe no repositório.
 - A imagem é `n8nio/n8n:latest`, então a versão muda a cada `make pull`.
 

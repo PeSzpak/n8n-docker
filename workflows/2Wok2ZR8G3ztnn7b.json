@@ -56,7 +56,7 @@
             {
               "id": "f68970fa-158f-43b5-ae03-35c2c794f874",
               "leftValue": "={{ $json.Password }}",
-              "rightValue": "mmtec041",
+              "rightValue": "TROQUE_AQUI",
               "operator": {
                 "type": "string",
                 "operation": "equals"
